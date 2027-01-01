@@ -1,66 +1,70 @@
-# AI Document Intelligence
+# Document Intelligence | FastAPI
 
-A local document-search application with a FastAPI backend and a lightweight HTML/JavaScript client. It supports text ingestion, keyword-based retrieval, extractive summaries, and extractive question answering without requiring a hosted LLM.
+A lightweight document search and question-answering application that turns uploaded text into searchable information without a hosted language model.
 
-## Features
+**Portfolio focus:** Backend API design, information retrieval, local persistence and automated testing.
 
-- ingest text through JSON or UTF-8 file upload;
-- persist document content and metadata locally;
-- search documents with relevance scores;
-- generate extractive sentence summaries;
-- answer questions using sentence overlap;
-- inspect and test the REST API through OpenAPI docs.
+## Capabilities
 
-> The current implementation uses deterministic text analysis—not embeddings, semantic vector search, or generative AI. That makes it inexpensive and easy to run, but less capable on paraphrases and complex questions.
+- Ingest documents via JSON or UTF-8 text upload.
+- Persist content and metadata locally.
+- Rank documents using keyword relevance.
+- Extract summaries and answers from source sentences.
+- Interact with the API through a browser client or Swagger UI.
+
+The retrieval and answer generation are deterministic, not embedding-based or generative. This makes the project inexpensive to operate and provides an interpretable baseline for future RAG experiments.
 
 ## Architecture
 
-```text
-Static web client
-       │ REST
-       ▼
-FastAPI routes
-       │
-Intelligence service
-       ├── local document repository
-       └── deterministic text analytics
+```mermaid
+flowchart LR
+    A[HTML / JavaScript client] --> B[FastAPI REST API]
+    B --> C[Document service]
+    B --> D[Intelligence service]
+    C --> E[Local document repository]
+    D --> E
+    D --> F[Text analytics]
 ```
 
-## Run locally
+## Quick start
 
 ```bash
 git clone https://github.com/karthikmk007/AI-Document_search-.git
-cd AI-Document_search-/backend
+cd AI-Document_search-
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
+cd backend
 uvicorn app.main:app --reload
 ```
 
-Open `http://localhost:8000/docs`. To use the web client, open `frontend/index.html` while the API is running.
+Visit [Swagger UI](http://localhost:8000/docs). Open `frontend/index.html` from the repository while the API is running.
 
-## API
+## API reference
 
 | Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/health` | Health check |
-| POST | `/documents` | Ingest text |
-| POST | `/documents/upload` | Upload UTF-8 text |
-| GET | `/documents` | List documents |
-| GET | `/documents/{id}` | Read one document |
-| DELETE | `/documents/{id}` | Delete one document |
-| POST | `/search` | Search documents |
-| POST | `/documents/{id}/summary` | Extract summary sentences |
-| POST | `/documents/{id}/qa` | Extract an answer |
+| --- | --- | --- |
+| GET | /health | Health check |
+| POST | /documents | Ingest text |
+| POST | /documents/upload | Upload text file |
+| GET | /documents | List documents |
+| GET | /documents/{id} | Read document |
+| DELETE | /documents/{id} | Delete document |
+| POST | /search | Ranked keyword retrieval |
+| POST | /documents/{id}/summary | Extractive summary |
+| POST | /documents/{id}/qa | Extractive answer |
 
 ## Tests
 
+From the **repository root**, run:
+
 ```bash
-cd backend
-pip install -r requirements-dev.txt
-python -m pytest
+python -m pip install -r backend/requirements-dev.txt
+python -m pytest backend/tests
 ```
 
-## Limitations and roadmap
+The committed tests cover document persistence, retrieval ranking, summarization and question answering. See [test_services.py](backend/tests/test_services.py).
 
-Local flat-file persistence and open CORS are suitable for a demo, not production. Strong next steps are authentication, restricted CORS, a database, embeddings with a vector index, evaluation datasets, and CI.
+## Next engineering milestones
+
+Add authenticated access, restricted CORS, structured persistence, semantic retrieval and a benchmark comparing keyword and embedding-based search. The current implementation is a local prototype, not a production-ready RAG service.
